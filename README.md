@@ -139,6 +139,13 @@ Response (abridged):
 }
 ```
 
+## Hosted demo
+
+A Render Blueprint (`render.yaml`) provisions both services. After the API
+service is up, set `API_BASE_URL` on the UI service to the API's public URL
+(e.g. `https://sentraguard-api.onrender.com`). Render's free tier sleeps after
+~15 minutes idle; the first request wakes the container and may take ~30s.
+
 ## Design Notes
 
 ### Assumptions
