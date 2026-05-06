@@ -1,0 +1,14 @@
+{
+  "version": "1",
+  "detectors": ["prompt_injection", "pii", "rag_injection"],
+  "thresholds": {
+    "block_score": 80,
+    "transform_score": 40
+  },
+  "scores": {
+    "prompt_injection_per_match": 25,
+    "pii_per_match": 15,
+    "rag_injection_per_match": 30
+  },
+  "max_reasons": 20
+}
