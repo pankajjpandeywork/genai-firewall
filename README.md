@@ -57,7 +57,7 @@ The CLI calls the running API over HTTP. It does not import app modules.
 
 ```bash
 # Start the API first (either via docker compose up, or uvicorn locally).
-python cli.py analyze --input tests/sample_request.json --output out.json
+python cli.py analyze --input sample_request.json --output out.json
 ```
 
 The CLI reads `API_BASE_URL` from the environment (default
