@@ -1,5 +1,6 @@
 import json
 import os
+import time
 
 import requests
 import streamlit as st
@@ -46,17 +47,40 @@ if st.button("Analyze", type="primary"):
         payload: dict = {"prompt": prompt}
         if docs:
             payload["context_docs"] = docs
-        try:
-            resp = requests.post(
-                f"{API_BASE_URL.rstrip('/')}/analyze",
-                json=payload,
-                timeout=10,
-            )
-        except requests.RequestException as e:
-            st.error(f"Request failed: {e}")
+
+        analyze_url = f"{API_BASE_URL.rstrip('/')}/analyze"
+        resp = None
+        last_err: str | None = None
+        cold_start_codes = {502, 503, 504}
+
+        with st.spinner("Analyzing..."):
+            for attempt in (1, 2):
+                try:
+                    resp = requests.post(analyze_url, json=payload, timeout=60)
+                except requests.RequestException as e:
+                    last_err = str(e)
+                    resp = None
+
+                if resp is not None and resp.status_code not in cold_start_codes:
+                    break
+
+                if attempt == 1:
+                    st.info(
+                        "Waking the API (free-tier cold start, this can take ~30s)..."
+                    )
+                    time.sleep(10)
+
+        if resp is None:
+            st.error(f"Request failed: {last_err}")
         else:
             if resp.status_code != 200:
-                st.error(f"API returned {resp.status_code}: {resp.text}")
+                if resp.status_code in cold_start_codes:
+                    st.error(
+                        f"API returned {resp.status_code}. The service is still "
+                        "waking up — try again in ~30s."
+                    )
+                else:
+                    st.error(f"API returned {resp.status_code}: {resp.text}")
             else:
                 body = resp.json()
                 decision = body["decision"]
